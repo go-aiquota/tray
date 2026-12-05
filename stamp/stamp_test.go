@@ -84,6 +84,38 @@ func TestWindowPlanJSON(t *testing.T) {
 	}
 }
 
+// A window carries the plan's display name beside its kind, written only when
+// there is one: an Ultra subscription is kind "max", name "Ultra".
+func TestWindowPlanNameJSON(t *testing.T) {
+	data, err := json.Marshal(Window{Label: "five_hour", Plan: "max", PlanName: "Ultra"})
+	if err != nil || !strings.Contains(string(data), `"plan_name":"Ultra"`) {
+		t.Fatalf("%s %v", data, err)
+	}
+	var w Window
+	if err := json.Unmarshal(data, &w); err != nil || w.Plan != "max" || w.PlanName != "Ultra" {
+		t.Fatalf("%+v %v", w, err)
+	}
+	data, _ = json.Marshal(Window{Label: "five_hour", Plan: "max"})
+	if strings.Contains(string(data), "plan_name") {
+		t.Errorf("empty plan name written: %s", data)
+	}
+}
+
+func TestPlanLabel(t *testing.T) {
+	cases := []struct{ kind, name, want string }{
+		{"max", "Ultra", "Ultra (max)"},
+		{"max", "", "max"},
+		{"", "Ultra", "Ultra"},
+		{"", "", "unknown"},
+		{"team", "team", "team"},
+	}
+	for _, c := range cases {
+		if got := PlanLabel(c.kind, c.name); got != c.want {
+			t.Errorf("PlanLabel(%q, %q) = %q, want %q", c.kind, c.name, got, c.want)
+		}
+	}
+}
+
 func TestDefaultPath(t *testing.T) {
 	cfg := t.TempDir()
 	t.Setenv("XDG_CONFIG_HOME", cfg)

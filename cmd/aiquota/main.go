@@ -372,7 +372,7 @@ func measure(ctx context.Context, be backend, provider, only string, timeout tim
 		}
 		for _, w := range snap.Windows {
 			win := windowOf(a.Label, w)
-			win.Plan = snap.PlanKind
+			win.Plan, win.PlanName = snap.PlanKind, snap.PlanDisplayName
 			st.Windows = append(st.Windows, win)
 		}
 		for _, warn := range snap.Warnings {
@@ -504,11 +504,7 @@ func render(w io.Writer, st stamp.Stamp, format string) error {
 	for _, x := range st.Windows {
 		if x.Account != last {
 			last = x.Account
-			plan := x.Plan
-			if plan == "" {
-				plan = "unknown"
-			}
-			fmt.Fprintf(w, "Account: %s\nPlan: %s\n", x.Account, plan)
+			fmt.Fprintf(w, "Account: %s\nPlan: %s\n", x.Account, stamp.PlanLabel(x.Plan, x.PlanName))
 		}
 		line := fmt.Sprintf("%-16s", x.Label)
 		if x.Limit > 0 {
