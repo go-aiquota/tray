@@ -108,6 +108,19 @@ func TestPlanLabel(t *testing.T) {
 		{"", "Ultra", "Ultra"},
 		{"", "", "unknown"},
 		{"team", "team", "team"},
+		{"max", "Max", "Max"},
+		{"max", "  Ultra  ", "Ultra (max)"},
+		// Names a host must not print: dropped, the kind stays.
+		{"max", "\x1b[31mUltra", "max"},
+		{"max", "Ult‮ra", "max"},
+		{"max", "Ult​ra", "max"},
+		{"max", "Ultra plan", "max"},
+		{"max", "Ultra\nplan", "max"},
+		{"max", "Ultra\x85", "max"},
+		{"max", "Ultra\xff", "max"},
+		{"max", strings.Repeat("U", 65), "max"},
+		{"max", strings.Repeat("U", 64), strings.Repeat("U", 64) + " (max)"},
+		{"", "\x1b]0;x\a", "unknown"},
 	}
 	for _, c := range cases {
 		if got := PlanLabel(c.kind, c.name); got != c.want {
