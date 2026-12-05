@@ -256,6 +256,13 @@ Weekly (7 day)    52%   Resets Thu, Nov 12 at 03:00   [AVAILABLE]
 Weekly Sonnet      8%   Resets Thu, Nov 12 at 03:00   [AVAILABLE]
 ```
 
+The plan row is the stored login's plan kind, preceded by the account
+profile's display name when the profile confirms that plan. A Claude **Ultra**
+subscription is the kind `max` named `Ultra`, so it prints `Plan: Ultra (max)`.
+The JSON stamp carries the two values apart, `plan` (`max`) and `plan_name`
+(`Ultra`, omitted when there is none). A profile that disagrees with the stored
+plan is a warning and gives no name.
+
 Rows the panel hides (null windows) are not printed. Accounts onboarded
 through the claude.ai cookie flow are the fallback, used only when no Claude
 Code login exists or when named with `--account`. The token is never

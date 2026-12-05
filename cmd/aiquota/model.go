@@ -32,11 +32,13 @@ type modelAnswer struct {
 	Model   string        `json:"model"`
 	Verdict stamp.Verdict `json:"verdict"`
 	// Scoped is true when the plan has a window of its own for the model.
-	Scoped  bool         `json:"scoped"`
-	Account string       `json:"account,omitempty"`
-	Plan    string       `json:"plan,omitempty"`
-	At      time.Time    `json:"at"`
-	Limits  []modelLimit `json:"limits"`
+	Scoped  bool   `json:"scoped"`
+	Account string `json:"account,omitempty"`
+	Plan    string `json:"plan,omitempty"`
+	// PlanName is the provider's product name for Plan ("Ultra"), display only.
+	PlanName string       `json:"plan_name,omitempty"`
+	At       time.Time    `json:"at"`
+	Limits   []modelLimit `json:"limits"`
 	// Blocking names the exhausted limit; Reason is the one-line reading.
 	Blocking string `json:"blocking,omitempty"`
 	Reason   string `json:"reason"`
@@ -73,7 +75,7 @@ func answerFor(st stamp.Stamp, model string) modelAnswer {
 			continue
 		}
 		if a.Plan == "" {
-			a.Plan = w.Plan
+			a.Plan, a.PlanName = w.Plan, w.PlanName
 		}
 		var kind string
 		switch {
@@ -143,11 +145,7 @@ func renderModel(w io.Writer, st stamp.Stamp, a modelAnswer) {
 		fmt.Fprintf(w, "stale: %s\n", st.Stale)
 	}
 	if a.Account != "" {
-		plan := a.Plan
-		if plan == "" {
-			plan = "unknown"
-		}
-		fmt.Fprintf(w, "Account: %s\nPlan: %s\n", a.Account, plan)
+		fmt.Fprintf(w, "Account: %s\nPlan: %s\n", a.Account, stamp.PlanLabel(a.Plan, a.PlanName))
 	}
 	if !a.Scoped && a.Verdict != stamp.Unknown {
 		fmt.Fprintf(w, "no separate %s limit on this plan\n", a.Model)

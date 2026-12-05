@@ -189,11 +189,7 @@ func buildStatusBar(st stamp.Stamp, warn, critical, bands int) statusBar {
 	for _, w := range st.Windows {
 		if w.Account != last {
 			last = w.Account
-			plan := w.Plan
-			if plan == "" {
-				plan = "unknown"
-			}
-			fmt.Fprintf(&b, "%s (%s)\n", w.Account, plan)
+			fmt.Fprintf(&b, "%s (%s)\n", w.Account, stamp.PlanLabel(w.Plan, w.PlanName))
 		}
 		if w.Verdict == stamp.NotAvailable {
 			fmt.Fprintf(&b, "%s  –  not available (the provider lists it without a value)\n", w.Label)

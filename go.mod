@@ -3,7 +3,7 @@ module github.com/go-aiquota/tray
 go 1.27.3
 
 require (
-	github.com/go-aiquota/proto v0.0.0-20261101015222-ed7100b4df3c
+	github.com/go-aiquota/proto v0.1.0
 	github.com/go-appdirs/outdir v0.3.0
 	github.com/go-keyring/keyring v0.4.0
 	github.com/go-macos/objc v0.11.2
@@ -31,7 +31,7 @@ require (
 	github.com/ebitengine/purego v0.11.1 // indirect
 	github.com/evanw/esbuild v0.28.2 // indirect
 	github.com/fatih/color v1.13.0 // indirect
-	github.com/go-aiquota/plugin-claude v0.2.1 // indirect
+	github.com/go-aiquota/plugin-claude v0.3.0 // indirect
 	github.com/go-browserhttp/browserhttp v0.3.1 // indirect
 	github.com/go-crdt/collab v0.77.4 // indirect
 	github.com/go-crdt/crdt v0.57.0 // indirect

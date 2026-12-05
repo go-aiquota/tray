@@ -18,7 +18,10 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
+	"unicode"
+	"unicode/utf8"
 )
 
 // Verdict is the three-valued answer. Unknown is never folded into either of
@@ -48,7 +51,50 @@ type Window struct {
 	ResetsAtUnix int64   `json:"resets_at_unix"`
 	Verdict      Verdict `json:"verdict"`
 	Plan         string  `json:"plan,omitempty"`
-	Note         string  `json:"note,omitempty"`
+	// PlanName is the plan's product name as the provider shows it ("Ultra"
+	// for a Claude plan whose Plan is "max"), for display only; "" when the
+	// provider reported none.
+	PlanName string `json:"plan_name,omitempty"`
+	Note     string `json:"note,omitempty"`
+}
+
+// maxPlanName bounds a display name, as the provider plugin does.
+const maxPlanName = 64
+
+// PlanLabel is how a plan is printed: "Ultra (max)" when the provider named
+// it, the plan kind alone otherwise, "unknown" when there is neither.
+//
+// The name is untrusted (a plugin, or a stamp file on disk), and the proto
+// contract asks hosts to escape it: a name that is not valid UTF-8, longer
+// than maxPlanName bytes, or holding a rune that is not printable (escape
+// sequences, bidi and zero-width controls, non-ASCII spaces, line breaks) is
+// dropped, never printed.
+func PlanLabel(kind, name string) string {
+	name = strings.TrimSpace(name)
+	if !printableName(name) {
+		name = ""
+	}
+	switch {
+	case name != "" && kind != "" && !strings.EqualFold(name, kind):
+		return name + " (" + kind + ")"
+	case name != "":
+		return name
+	case kind != "":
+		return kind
+	}
+	return "unknown"
+}
+
+func printableName(s string) bool {
+	if len(s) > maxPlanName || !utf8.ValidString(s) {
+		return false
+	}
+	for _, r := range s {
+		if !unicode.IsPrint(r) {
+			return false
+		}
+	}
+	return true
 }
 
 // Stamp is the whole receipt of one `aiquota status` run.
